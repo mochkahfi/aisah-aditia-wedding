@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no, email=no">
+
+  <!-- Open Graph (WhatsApp Preview) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Wedding Of Aisah & Aditia">
+  <meta property="og:description" content="Minggu, 05 Juli 2026">
+  <meta property="og:url" content="https://aisah-aditia-wedding.netlify.app/">
+  <meta property="og:image" content="https://aisah-aditia-wedding.netlify.app/og-foto3.jpg">
+
+  <title>The Wedding Of Aisah &amp; Aditia</title>
+
+  <!-- [FIX] Google Fonts digabung jadi 1 request (hemat 2 HTTP round-trip) + display=swap -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&family=Amiri+Quran&family=Alice&display=swap" rel="stylesheet">
+</head>
+
+<style>
+/* === RESET DASAR === */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* === BODY & BACKGROUND === */
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  /* [FIX] Hapus background-attachment:fixed di body — sangat berat di Android (repaint tiap scroll) */
+  background: none; /* Warna fallback saat gambar belum muat */
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* [OPTIM] Fixed background via pseudo-element terpisah — jauh lebih ringan di Android/iOS
+   karena browser dapat composite layer ini tanpa repaint saat scroll */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url('body.jpg') no-repeat center center / cover;
+  z-index: -2;
+  will-change: transform;     /* promote ke GPU layer */
+  transform: translateZ(0);   /* trigger GPU compositing */
+}
+
+/* === SEMUA SECTION === */
+section {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  opacity: 0;
+  transform: translateY(50px) scale(0.96);
+  transition:
+    opacity 1.2s ease,
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  /* [OPTIM] contain:layout agar perubahan section tidak trigger reflow global */
+  contain: layout;
+}
+
+section.hidden {
+  opacity: 0;
+  transform: translateY(50px) scale(0.96);
+}
+
+section.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* === GAMBAR DASAR === */
+section img {
+  width: 100%;
+  height: 100vh;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* === COVER SECTION === */
+/* [FIX] Cover punya animasi sendiri — reset opacity dari section rule */
+#cover {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease; /* untuk hide saat buka undangan */
+  animation: coverFadeIn 1s ease 0.4s both;
+}
+
+@keyframes coverFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* [OPTIM] Video: GPU-accelerated — avoid subpixel rendering yang berat di mobile */
+.cover-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+
+/* === COVER OVERLAY === */
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  color: #333;
+  padding: clamp(15px, 3vw, 25px);
+  /* [FIX] env() dengan fallback untuk browser yang tidak support */
+  padding-bottom: max(calc(14dvh + env(safe-area-inset-bottom, 0px)), 60px);
+  z-index: 2;
+}
+
+.cover-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2vh, 14px);
+}
+
+.cover-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  letter-spacing: 2px;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  text-transform: uppercase;
+  color: #555;
+}
+
+.cover-names {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2.3rem, 6vw, 3rem);
+  font-weight: 400;
+  color: #222;
+  margin: 0;
+}
+
+.invitation-text h4 { font-size: clamp(0.9rem, 2.5vw, 1rem); margin-bottom: 0.3dvh; }
+.invitation-text h2 { font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 600; }
+
+/* [FIX] Tambah cursor:pointer yang hilang di tombol */
+.open-btn {
+  margin-top: clamp(10px, 2vh, 15px);
+  background: #333;
+  color: #fff;
+  border: none;
+  padding: clamp(8px, 1.5vh, 12px) clamp(20px, 4vw, 32px);
+  border-radius: 30px;
+  font-size: clamp(0.9rem, 2.5vw, 1rem);
+  cursor: pointer;
+  transition: background 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.open-btn:hover { background: #555; }
+
+.cover-message {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  color: #444;
+  line-height: 1.5;
+  margin-top: clamp(10px, 1.5vh, 15px);
+}
+
+/* === COUNTDOWN TITLE === */
+.countdown-title {
+  position: relative;
+  font-family: 'Alice', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1rem, 3vw, 2rem);
+  color: #43372f;
+  margin-top: clamp(8px, 1vh, 12px);
+  margin-bottom: clamp(10px, 1.5vh, 18px);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2vh;
+}
+
+.countdown-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  width: 80px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(57,33,18,0.9) 40%,
+    rgba(57,33,18,0.9) 60%,
+    rgba(255,255,255,0) 100%);
+  animation: underlineFade 1.2s ease forwards;
+}
+
+@keyframes underlineFade {
+  0%   { transform: translateX(-50%) scaleX(0); opacity: 0; }
+  100% { transform: translateX(-50%) scaleX(1); opacity: 1; }
+}
+
+.event-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  color: #000;
+  padding: clamp(15px, 3vw, 25px);
+  padding-bottom: max(calc(10dvh + env(safe-area-inset-bottom, 0px)), 60px);
+}
+
+.event-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2vh, 18px);
+}
+
+/* === COUNTDOWN BOX === */
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 1.5vw, 12px);
+  margin-top: 2dvh;
+}
+
+.countdown .box {
+  background: #333;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+  width: clamp(50px, 22vw, 60px);
+  padding: 12px;
+}
+
+.countdown .number { font-size: 1.2rem; font-weight: bold; }
+.countdown .label  { font-size: 0.75rem; opacity: 0.9; }
+
+/* === MUSIK CONTROL === */
+#musicControl {
+  position: fixed;
+  right: 18px;
+  bottom: max(calc(10dvh + env(safe-area-inset-bottom, 0px)), 80px);
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  /* [OPTIM] Kurangi saturate backdrop — hemat GPU terutama di Android low-end */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  cursor: pointer;
+  display: none; /* ditampilkan via JS setelah DOMContentLoaded */
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+  transition: background 0.3s ease;
+  will-change: transform;
+  transform: translateZ(0);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#musicControl svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+}
+
+#musicControl:hover { background: rgba(255, 255, 255, 0.3); }
+
+#musicControl.playing { animation: spin 4s linear infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* === NAVBAR BAWAH === */
+.side-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  /* [OPTIM] Kurangi blur dari 12px → 10px, hapus saturate — lebih ringan di Android */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(67, 55, 47, 0.65);
+  border-top: 1px solid rgba(67, 55, 47, 0.65);
+  /* [FIX] Hapus deklarasi display:flex duplikat — dua kali di kode asli */
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: clamp(6px, 2vh, 10px) 0;
+  /* [OPTIM] Safe area untuk iPhone X+ notch */
+  padding-bottom: max(clamp(6px, 2vh, 10px), env(safe-area-inset-bottom, 0px));
+  z-index: 1500;
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.2);
+  will-change: transform;
+  transform: translateZ(0);
+  /* [FIX] Ganti display:none → visibility+opacity agar transition bekerja */
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.side-controls.active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.side-controls button {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  padding: clamp(6px, 1.2vh, 8px);
+  cursor: pointer;
+  transition: background 0.25s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.side-controls button:hover,
+.side-controls button.active {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.side-controls img {
+  width: clamp(19px, 2vw, 25px);
+  height: clamp(19px, 2vw, 25px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+}
+
+@media (max-width: 480px) {
+  #musicControl { width: 30px; height: 30px; right: 14px; }
+  #musicControl svg { width: 20px; height: 20px; }
+}
+
+/* === COUPLE PHOTO === */
+.couple-frame { display: flex; justify-content: center; margin-bottom: 6px; }
+
+.couple-photo {
+  width: 350px;
+  height: auto;
+  opacity: 0;
+  transform: translateY(25px);
+  animation: coupleFade 1.8s ease 0.4s forwards;
+}
+
+@keyframes coupleFade {
+  from { opacity: 0; transform: translateY(25px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === ANIMASI COVER ELEMENTS === */
+.cover-subtitle,
+.cover-names,
+.invitation-text,
+.open-btn,
+.cover-message {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 1.4s ease forwards;
+}
+.cover-subtitle  { animation-delay: 1s; }
+.cover-names     { animation-delay: 1.4s; }
+.invitation-text { animation-delay: 1.8s; }
+.open-btn        { animation-delay: 2.2s; }
+.cover-message   { animation-delay: 2.6s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === EVENT WRAPPER === */
+.event2-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.event2-text {
+  position: absolute;
+  top: 10dvh;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #43372f;
+  z-index: 10;
+}
+
+.event2-text h2 {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  margin-bottom: 4px;
+}
+
+.event2-text p {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(0.8rem, 1.6vw, 0.95rem);
+  letter-spacing: 1px;
+  color: #43372f;
+  white-space: nowrap;
+}
+
+/* === MAP === */
+.map-overlay {
+  position: absolute;
+  top: 50dvh;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: clamp(6px, 1vw, 10px);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  width: min(90%, 340px);
+  z-index: 9;
+}
+
+.map-overlay img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 7px solid #fff;
+  aspect-ratio: 1.4 / 1;
+  max-height: 40dvh;
+  object-fit: cover;
+}
+
+.location-overlay {
+  position: absolute;
+  bottom: max(calc(8dvh + env(safe-area-inset-bottom, 0px)), 60px);
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+}
+
+/* [FIX] Hapus duplikat .location-btn — di kode asli dideklarasi 2x & konflik (pulse lalu none!important) */
+.location-btn {
+  display: inline-block;
+  background: rgba(255,255,255,0.95);
+  color: #333;
+  padding: clamp(8px, 1.8vh, 12px) clamp(22px, 3vw, 30px);
+  border-radius: 30px;
+  font-weight: 600;
+  text-decoration: none;
+  font-family: 'Poppins', sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.location-btn:hover { background: #f3f3f3; color: #333; }
+
+/* WRAPPER MAP GROUP */
+.map-group {
+  position: absolute;
+  top: 28dvh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 380px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 10;
+}
+
+.map-box { border-radius: 16px; text-align: center; }
+
+.map-box h4 { font-family: Poppins; font-size: 14px; margin-bottom: 6px; }
+
+.map-box img {
+  width: 80%;
+  max-width: 90%;
+  height: auto;
+  display: block;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+}
+
+.map-box .location-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #ccc;
+  margin-top: 5vh;
+  box-shadow: none;
+}
+
+/* === GIFT SECTION === */
+.gift-text {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #43372f;
+  width: 100%;
+  max-width: 380px;
+  padding: 0 16px;
+  z-index: 11;
+}
+
+.gift-text h2 {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  margin-bottom: 8px;
+}
+
+.gift-text p {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(0.8rem, 1.6vw, 0.95rem);
+  line-height: 1.6;
+  color: #444;
+  margin: 0 auto;
+  max-width: 340px;
+}
+
+.gift-overlay {
+  position: absolute;
+  bottom: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 10;
+  padding-top: 2vh;
+}
+
+.gift-panel.amplop-style {
+  border-radius: 18px;
+  padding: 24px 18px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.amplop-icon { width: 56px; margin-bottom: 12px; }
+
+.amplop-desc {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 18px;
+  color: #000;
+}
+
+.bank-card {
+  background: rgba(255,255,255,0.8);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 270px;
+}
+
+.bank-card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  color: #43372f;
+  font-weight: 800;
+}
+
+.rek-name   { font-size: 0.8rem; margin: 6px 0; color: #000; }
+.rek-number { font-weight: 600; margin-bottom: 8px; color: #000; }
+
+.gift-address {
+  background: rgba(255,255,255,0.8);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 270px;
+}
+
+.gift-address h3 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  color: #43372f;
+}
+.gift-address p strong { font-family: 'Poppins', sans-serif; font-size: 0.9rem; font-weight: 500; color: #000; }
+.gift-address p        { font-size: 0.8rem; margin: 6px 0; color: #000; }
+
+.wa-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 16px;
+  background: #25D366;
+  color: #fff;
+  border-radius: 24px;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.copy-icon {
+  background: none;
+  border: none;
+  padding: 2px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.copy-icon:active { transform: scale(0.85); opacity: 0.7; }
+
+.gift-title-icon { width: 60px; height: 60px; display: block; margin: 0 auto 6px; flex-shrink: 0; }
+
+/* === NOTIFIKASI COPY === */
+.notif {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 9999;
+}
+.notif.show { opacity: 1; }
+
+/* === RSVP / WISH === */
+.wish-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: clamp(15px, 4vw, 25px);
+  z-index: 10;
+}
+
+.rsvp-box {
+  background: none;
+  padding: clamp(20px, 4vw, 30px);
+  border-radius: 12px;
+  text-align: left;
+  color: #43372f;
+  width: 100%;
+  max-width: 480px;
+  font-family: 'Poppins', sans-serif;
+  
+}
+
+.rsvp-box h2 {
+  font-family: 'Poppins', sans-serif;
+  text-align: center;
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  color: #43372f;
+  margin-bottom: 20px;
+}
+
+.rsvp-box input,
+.rsvp-box select,
+.rsvp-box textarea {
+  width: 100%;
+  padding: clamp(7px, 1.5vh, 9px);
+  border: 1px solid #43372f;
+  border-radius: 8px;
+  /* [OPTIM] font-size min 16px mencegah iOS Safari auto-zoom saat tap input */
+  font-size: max(1rem, 16px);
+  margin-bottom: 8px;
+  background: rgba(255,255,255,0.85);
+  color: #000;
+  box-sizing: border-box;
+}
+
+.rsvp-box button {
+  width: 100%;
+  padding: clamp(10px, 2vh, 12px);
+  background: #43372f;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: clamp(1rem, 2.5vw, 1.1rem);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.rsvp-box button:hover { background: #000; }
+
+#message { margin-top: 10px; text-align: center; font-size: clamp(0.85rem, 2vw, 0.95rem); }
+
+/* === STATISTIK === */
+.stats-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 1rem);
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stats-card {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: clamp(0.6rem, 1.5vh, 0.8rem) clamp(1rem, 3vw, 1.5rem);
+  min-width: 120px;
+  text-align: center;
+  color: #43372f;
+  font-family: 'Poppins', sans-serif;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+.stats-card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.3); }
+.stats-card span {
+  display: block;
+  font-size: clamp(1.4rem, 3vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 5px;
+}
+.stats-card p { margin: 0; font-size: clamp(0.8rem, 2vw, 0.95rem); }
+
+.stats-box{
+  display:none;
+}
+
+
+/* === DAFTAR UCAPAN === */
+.messages-box {
+  margin-top: 1.5rem;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 18px;
+  padding: 1rem 1.2rem;
+  max-height: min(45vh, 320px);
+  overflow-y: auto;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+.messages-box::-webkit-scrollbar { width: 6px; }
+.messages-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.5); border-radius: 6px; }
+
+.messages-box h3 {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.7rem, 4vw, 1.9rem);
+  color: #43372f;
+  text-align: center;
+  margin-bottom: 0.8rem;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* [B13] Ucapan: pakai CSS class .appear bukan JS setTimeout opacity */
+.ucapan-item {
+  position: relative;
+  background: rgba(255,255,255,0.95);
+  border-radius: 12px;
+  padding: 0.9rem 1rem 0.9rem 3rem;
+  margin-bottom: 0.8rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.3s ease;
+}
+.ucapan-item.appear {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ucapan-item:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+
+.ucapan-item::before {
+  content: "💬";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.4rem;
+}
+
+.ucapan-item p:first-child { font-weight: 600; color: #333; font-size: 1rem; }
+.ucapan-item p:last-child {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  color: #444;
+  line-height: 1.5;
+  border-left: 3px solid #cbb279;
+  padding-left: 10px;
+}
+
+/* === QUOTES / AYAT === */
+.ls-quote {
+  text-align: center;
+  padding: 35px 20px 60px;
+  max-width: 600px;
+  margin: 0 auto;
+  color: #000;
+}
+
+.ls-quote .arabic {
+  font-family: 'Amiri Quran', serif;
+  font-size: 1rem;
+  line-height: 2.1;
+  margin-bottom: 18px;
+  color: #000;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.ls-quote .arti {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #000;
+  max-width: 500px;
+  margin: 0 auto;
+}
+.arti .ayat { display: block; margin-top: 5px; }
+
+/* === LOVE DECOR === */
+.love-decor {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8vh;
+  margin-bottom: 8vh;
+  /* [FIX] Hapus "background: ;" yang merupakan CSS tidak valid */
+}
+
+.love-decor .love-icon {
+  width: 22px;
+  height: 22px;
+  fill: #000;
+  animation: loveFloat 3s ease-in-out infinite;
+}
+
+/* [FIX] nth-child opacity tidak konflik dengan animation */
+.love-decor .love-icon:nth-child(1) { opacity: 0.25; animation-delay: 0s; }
+.love-decor .love-icon:nth-child(2) { opacity: 0.4;  animation-delay: 0.4s; }
+.love-decor .love-icon:nth-child(3) { opacity: 0.4;  animation-delay: 0.8s; }
+.love-decor .love-icon:nth-child(4) { opacity: 0.25; animation-delay: 1.2s; }
+
+@keyframes loveFloat {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+
+/* === PENUTUP === */
+.closing-wrapper {
+  max-width: 430px;
+  margin: 70px auto 80px;
+  padding: 28px 26px;
+  text-align: center;
+  border: 1px solid #fff;
+  border-radius: 0;
+  box-shadow: 0 12px 26px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+.closing-wrapper::before,
+.closing-wrapper::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #c8c1b5, transparent);
+}
+.closing-wrapper::before { top: 18px; }
+.closing-wrapper::after  { bottom: 18px; }
+
+.closing-text { font-family: 'Poppins', sans-serif; color: #000; font-size: 0.8rem; line-height: 1.65; margin-bottom: 20px; }
+.closing-names { font-family: 'Great Vibes', cursive; font-size: 1.7rem; color: #000; }
+
+/* === GALLERY === */
+#gallery {
+  background-image: url('gallery.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 30px 0;
+  text-align: center;
+}
+
+#gallery .container {
+  width: min(980px, 92%);
+  margin-inline: auto;
+  padding: 0 16px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gallery-item {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery-item:hover { transform: scale(1.05); }
+
+/* === MODAL === */
+.modal {
+  display: none;
+  position: fixed;
+  justify-content: center;
+  align-items: center;
+  z-index: 9998;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.9);
+}
+/* [FIX] Pakai class .open bukan display:block langsung agar bisa ada animasi */
+.modal.open { display: flex; }
+
+.modal-content { margin: auto; display: block; max-width: 90%; max-height: 80%; }
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 35px;
+  color: #fff;
+  font-size: 40px;
+  cursor: pointer;
+  line-height: 1;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prev, .next {
+  position: absolute;
+  top: 50%;
+  width: auto;
+  padding: 16px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 30px;
+  user-select: none;
+  transform: translateY(-50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.prev { left: 10px; }
+.next { right: 10px; }
+
+.eyebrow { color: #000; font-weight: 700; font-family: 'Poppins', sans-serif; font-size: 2.5rem; }
+.title   { color: #000; font-family: 'Great Vibes', cursive; font-size: 2rem; font-weight: normal; padding-bottom: 4vh; }
+
+/* === FOOTER === */
+.footer-social {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0 20px;
+  padding-top: 2vh;
+}
+
+.footer { padding-bottom: 8vh; }
+
+.ig-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #000;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.ig-btn:hover { transform: scale(1.1); opacity: 0.9; }
+
+.ig-icon { width: 17px; height: 17px; display: block; }
+
+.footer-content { max-width: 480px; margin: 0 auto; }
+.footer .small {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-top: 8px;
+  font-family: "Poppins", sans-serif;
+  color: #000;
+}
+
+/* === ACCESSIBILITY: kurangi animasi untuk pengguna sensitif === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  section { transition: none; }
+}
+</style>
+
+<body>
+
+<!-- Tombol Musik -->
+<button id="musicControl" aria-label="Play atau Pause Musik">
+  <svg id="musicIcon" viewBox="0 0 64 64" aria-hidden="true">
+    <polygon points="16,12 56,32 16,52"/>
+  </svg>
+</button>
+
+<!-- ===================================================
+     COVER SECTION
+     =================================================== -->
+<section id="cover">
+  <!--
+    [OPTIM] Video best practice:
+    - preload="none" → tidak download sampai user ready (hemat bandwidth mobile)
+    - playsinline → wajib iOS Safari agar tidak full-screen
+    - muted → wajib agar autoplay bisa berjalan di semua browser
+    - disablepictureinpicture → cegah pip yang mengganggu
+    - aria-hidden → screen reader tidak perlu announce video dekoratif
+  -->
+  <video
+    id="coverVideo"
+    class="cover-video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+    disablepictureinpicture
+    disableremoteplayback>
+    <source src="cover.mp4" type="video/mp4">
+  </video>
+
+  <!-- [FIX] Hapus id="coverOverlay" duplikat — kode asli punya 2 elemen dengan id sama -->
+  <div class="cover-overlay">
+    <div class="cover-content">
+      <div class="couple-frame">
+        <!-- [OPTIM] fetchpriority=high karena ini LCP (Largest Contentful Paint) -->
+        <img src="couple.png" class="couple-photo" alt="Foto Pengantin" fetchpriority="high">
+      </div>
+
+      <p class="cover-subtitle">The Wedding Of</p>
+      <h1 class="cover-names">Aisah &amp; Aditia </h1>
+
+      <div class="invitation-text">
+        <h4>Kepada Yth.</h4>
+        <h2 id="guestName">Tamu Undangan</h2>
+      </div>
+
+      <button class="open-btn" onclick="openInvitation()">Buka Undangan</button>
+
+      <p class="cover-message">
+        Tanpa mengurangi rasa hormat, kami<br>
+        mengundang anda untuk hadir di<br>
+        acara pernikahan kami.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================
+     SECTION OPEN (Countdown)
+     =================================================== -->
+<section id="open" class="hidden">
+  <img src="open.jpg" alt="Undangan" loading="lazy">
+  <div class="event-overlay">
+    <div class="event-content">
+      <p class="countdown-title"></p>
+      <div class="countdown" id="countdown">
+        <div class="box"><div class="number" id="days">00</div><div class="label">Hari</div></div>
+        <div class="box"><div class="number" id="hours">00</div><div class="label">Jam</div></div>
+        <div class="box"><div class="number" id="minutes">00</div><div class="label">Menit</div></div>
+        <div class="box"><div class="number" id="seconds">00</div><div class="label">Detik</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION COUPLE -->
+<section id="g1" class="hidden">
+  <img src="couple.jpg" alt="Foto Couple" loading="lazy">
+</section>
+
+<!-- SECTION EVENT -->
+<section id="g2" class="hidden">
+  <img src="event.jpg" alt="Event" loading="lazy">
+</section>
+
+<!-- SECTION MAP -->
+<section id="g2a" class="hidden">
+  <div class="event2-wrapper">
+    <img src="event2.jpg" alt="Denah Event" loading="lazy">
+    <div class="event2-text">
+      <h2>Denah Lokasi</h2>
+      <p>Akad &amp; Resepsi</p>
+    </div>
+    <div class="map-group">
+      <div class="map-box">
+        <img src="peta.jpg" alt="Peta Lokasi Akad" loading="lazy">
+        <a href="https://maps.app.goo.gl/F3ioPHjZPZMMLb9g8"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="location-btn">📍 Lihat Lokasi</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================================================
+     SECTION GALLERY
+     [FIX] Ditambah class "hidden" — di kode asli tidak ada
+     sehingga gallery tampil sebelum undangan dibuka
+     =================================================== -->
+     
+<section id="gallery" class="hidden ornament-section">
+  <div class="container">
+    <div class="event2-text">
+      <h2>Our Moment</h2>
+      <p>Captured with love</p>
+    </div>
+    <!-- [OPTIM] Semua foto gallery pakai loading=lazy -->
+    <div class="gallery-grid">
+      <img src="foto1.jpg" alt="Foto 1" class="gallery-item" loading="lazy">
+      <img src="foto2.jpg" alt="Foto 2" class="gallery-item" loading="lazy">
+      <img src="foto3.jpg" alt="Foto 3" class="gallery-item" loading="lazy">
+      <img src="foto4.jpg" alt="Foto 4" class="gallery-item" loading="lazy">
+      <img src="foto5.jpg" alt="Foto 5" class="gallery-item" loading="lazy">
+      <img src="foto6.jpg" alt="Foto 6" class="gallery-item" loading="lazy">
+      <img src="foto1.jpg" alt="Foto 7" class="gallery-item" loading="lazy">
+      <img src="foto2.jpg" alt="Foto 8" class="gallery-item" loading="lazy">
+      <img src="foto3.jpg" alt="Foto 9" class="gallery-item" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- Modal Foto Besar -->
+<div id="galleryModal" class="modal" role="dialog" aria-modal="true" aria-label="Tampilan foto besar">
+  <span class="close" id="modalClose" aria-label="Tutup galeri">&times;</span>
+  <img class="modal-content" id="modalImage" alt="Foto besar">
+  <span class="prev" id="modalPrev" role="button" aria-label="Foto sebelumnya">&#10094;</span>
+  <span class="next" id="modalNext" role="button" aria-label="Foto berikutnya">&#10095;</span>
+</div>
+
+<section id="g1" class="hidden">
+  <img src="closing.jpg" alt="Closing" loading="lazy">
+</section>
+
+<!-- SECTION GIFT -->
+<section id="g4" class="hidden">
+  <img src="gift.jpg" alt="Wedding Gift" loading="lazy">
+  <div class="gift-text">
+    <img src="kado.svg" alt="Ikon Kado" class="gift-title-icon" loading="lazy">
+    <h2>Wedding Gift</h2>
+    <p class="amplop-desc">
+      Kehadiran dan doa restu Anda sudah sangat berarti bagi kami.
+      Dengan segala kerendahan hati, bagi Bapak/Ibu/Saudara/i yang berkenan memberikan kado pernikahan,
+      dapat disalurkan melalui rekening berikut:
+    </p>
+  </div>
+  <div class="gift-overlay">
+    <div class="gift-panel amplop-style">
+      <!-- BANK 1 -->
+      <div class="bank-card">
+        <h3>BCA</h3>
+        <p class="rek-name">Aditia Eka Ramadhan</p>
+        <div class="rek-row">
+          <span class="rek-number" id="rek1">8831793295</span>
+          <button class="copy-icon" onclick="copyRek('rek1')" aria-label="Salin nomor BCA">📋</button>
+        </div>
+      </div>
+ 
+      <!-- KIRIM KADO FISIK -->
+      <div class="gift-address">
+        <h3>Kirim Kado</h3>
+        <p> Siti Aisah </p>
+        <p>Kp. Rumpak sinang</p>
+        <a href="https://wa.me/62895635319663"
+           class="wa-btn"
+           target="_blank"
+           rel="noopener noreferrer">Hubungi via WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION RSVP -->
+<section id="g5" class="hidden">
+  <img src="rsvp.jpg" alt="RSVP" loading="lazy">
+  <div class="wish-overlay">
+    <div class="rsvp-box">
+      <h2>Konfirmasi Kehadiran Dan Ucapan Doa</h2>
+
+      <div class="stats-box">
+        <div class="stats-card">
+          <p>Hadir</p>
+          <span id="hadirCount">0</span>
+        </div>
+        <div class="stats-card">
+          <p>Tidak Hadir</p>
+          <span id="tidakHadirCount">0</span>
+        </div>
+      </div>
+
+      <form id="rsvpForm">
+        <label for="nama">Nama</label>
+        <input type="text" id="nama" placeholder="Masukkan nama kamu" required autocomplete="name">
+
+        <label for="kehadiran">Kehadiran</label>
+        <select id="kehadiran" required>
+          <option value="">Pilih salah satu</option>
+          <option value="Hadir">Hadir</option>
+          <option value="Tidak Hadir">Tidak Hadir</option>
+        </select>
+
+        <label for="ucapan">Ucapan Doa</label>
+        <textarea id="ucapan" rows="3" placeholder="Tulis ucapan atau doa..."></textarea>
+
+        <button type="submit">Kirim</button>
+        <!-- aria-live agar screen reader umumkan status pengiriman -->
+        <div id="message" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="messages-box">
+        <h3>Ucapan Tamu 💌</h3>
+        <div id="messagesList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES / AYAT QURAN -->
+<div class="ls-quote">
+  <p class="arabic">
+    وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا
+    لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً
+  </p>
+  <p class="arti">
+    "Dan di antara tanda-tanda kekuasaan-Nya, Dia menciptakan untukmu pasangan dari jenismu sendiri,
+    supaya kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang."
+    <span class="ayat">(QS. Ar-Rum:21)</span>
+  </p>
+
+  <div class="love-decor" aria-hidden="true">
+    <svg class="love-icon" viewBox="0 0 24 24"><path d="M12 21s-6.4-4.35-9.33-8.28C.72 10.16 1.4 6.98 3.7 5.23c2.03-1.54 4.9-1.09 6.38.78L12 7.5l1.92-1.49c1.48-1.87 4.35-2.32 6.38-.78 2.3 1.75 2.98 4.93 1.03 7.49C18.4 16.64 12 21 12 21z"/></svg>
+    <svg class="love-icon" viewBox="0 0 24 24"><path d="M12 21s-6.4-4.35-9.33-8.28C.72 10.16 1.4 6.98 3.7 5.23c2.03-1.54 4.9-1.09 6.38.78L12 7.5l1.92-1.49c1.48-1.87 4.35-2.32 6.38-.78 2.3 1.75 2.98 4.93 1.03 7.49C18.4 16.64 12 21 12 21z"/></svg>
+    <svg class="love-icon" viewBox="0 0 24 24"><path d="M12 21s-6.4-4.35-9.33-8.28C.72 10.16 1.4 6.98 3.7 5.23c2.03-1.54 4.9-1.09 6.38.78L12 7.5l1.92-1.49c1.48-1.87 4.35-2.32 6.38-.78 2.3 1.75 2.98 4.93 1.03 7.49C18.4 16.64 12 21 12 21z"/></svg>
+    <svg class="love-icon" viewBox="0 0 24 24"><path d="M12 21s-6.4-4.35-9.33-8.28C.72 10.16 1.4 6.98 3.7 5.23c2.03-1.54 4.9-1.09 6.38.78L12 7.5l1.92-1.49c1.48-1.87 4.35-2.32 6.38-.78 2.3 1.75 2.98 4.93 1.03 7.49C18.4 16.64 12 21 12 21z"/></svg>
+  </div>
+
+  <!-- PENUTUP -->
+  <div class="closing-wrapper">
+    <p class="closing-text">
+      Terima kasih telah hadir dalam cerita kami.
+      Semoga langkah kecil yang kami mulai hari ini
+      menjadi perjalanan panjang penuh cinta dan keberkahan.
+    </p>
+    <h3 class="closing-names">Aisah &amp; Aditia</h3>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-social">
+        <!--
+          [FIX] Nama file Instagram.svg pakai huruf kapital "I"
+          — di kode asli "instagram.svg" (huruf kecil) akan 404 di server Linux (case-sensitive)
+        -->
+        <a href="https://instagram.com/_khfffiii"
+           target="_blank" rel="noopener noreferrer"
+           class="ig-btn" aria-label="Instagram">
+          <img src="Instagram.svg" alt="Instagram" class="ig-icon" loading="lazy">
+        </a>
+      
+      </div>
+      <p class="small">©2026 by moch kahfi</p>
+    </div>
+  </footer>
+</div>
+
+<!-- Audio Musik -->
+<!-- [OPTIM] preload="none" — tidak download audio sampai user interaksi -->
+<audio id="music" loop preload="none">
+  <source src="arilaso.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Navbar Bawah -->
+<nav class="side-controls" id="sideControls" aria-label="Navigasi bagian undangan">
+  <button onclick="scrollToSection('open')"    aria-label="Buka"><img src="open.svg"    alt="" loading="lazy"></button>
+  <button onclick="scrollToSection('g1')"      aria-label="Couple"><img src="couple.svg" alt="" loading="lazy"></button>
+  <button onclick="scrollToSection('g2')"      aria-label="Event"><img src="event.svg"   alt="" loading="lazy"></button>
+  <button onclick="scrollToSection('gallery')" aria-label="Gallery"><img src="gallery.svg" alt="" loading="lazy"></button>
+  <button onclick="scrollToSection('g4')"      aria-label="Gift"><img src="gift.svg"    alt="" loading="lazy"></button>
+  <button onclick="scrollToSection('g5')"      aria-label="Wish"><img src="wish.svg"    alt="" loading="lazy"></button>
+</nav>
+
+<!-- Notifikasi salin rekening -->
+<div id="notif" class="notif" role="status" aria-live="polite">Nomor rekening disalin!</div>
+
+<script>
+/*
+ * ================================================================
+ *  WEDDING INVITATION — OPTIMIZED JAVASCRIPT
+ *  Bug fixes & performance improvements:
+ *
+ *  [B1]  igFloating tidak ada di HTML → crash JS (FIXED)
+ *  [B2]  id="coverOverlay" duplikat → invalid HTML (FIXED)
+ *  [B3]  .bg-video tidak ada di HTML → setInterval ghost (FIXED)
+ *  [B4]  setInterval(forcePlayVideo, 2500) → memory leak (REMOVED)
+ *  [B5]  setInterval(loadRSVP, 5000) → polling terlalu agresif (→30s)
+ *  [B6]  3x DOMContentLoaded listener terpisah → digabung jadi 1
+ *  [B7]  #gallery tidak punya class "hidden" → tampil saat cover (FIXED)
+ *  [B8]  instagram.svg huruf kecil → 404 di server (→ Instagram.svg)
+ *  [B9]  "background: ;" CSS invalid (REMOVED)
+ *  [B10] position:fixed di body saat lock scroll → iOS scroll jump (FIXED)
+ *  [B11] .location-btn duplikat + konflik pulse/none!important (FIXED)
+ *  [B12] countdown setInterval tidak berhenti → clearInterval saat done
+ *  [B13] ucapan JS timeout opacity → CSS class .appear (FIXED)
+ *
+ *  Performance:
+ *  [P1]  body::before pseudo-element untuk fixed BG (bukan background-attachment:fixed)
+ *  [P2]  video: preload=none, will-change:transform, GPU layer
+ *  [P3]  audio: preload=none
+ *  [P4]  Google Fonts: 1 request gabungan + display=swap
+ *  [P5]  Single IntersectionObserver untuk navbar + fade-in
+ *  [P6]  Countdown: hanya update DOM saat nilai berubah
+ *  [P7]  Event delegation di gallery (1 listener, bukan 9)
+ *  [P8]  Modal: class .open bukan display toggle
+ *  [P9]  visibilitychange: pause video & RSVP saat tab hidden
+ *  [P10] font-size input ≥16px → cegah iOS auto-zoom
+ *  [P11] copyRek dengan fallback execCommand untuk browser lama
+ *  [P12] escHtml() untuk sanitasi XSS di ucapan tamu
+ * ================================================================
+ */
+
+/* ── Utility ──────────────────────────────────────────────────── */
+function escHtml(str) {
+  /* Sanitasi sederhana untuk mencegah XSS di ucapan tamu */
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ── URL Params ───────────────────────────────────────────────── */
+const urlParams  = new URLSearchParams(window.location.search);
+const guestParam = urlParams.get("to");
+
+/* Tampilkan nama tamu di cover */
+if (guestParam) {
+  const guestEl = document.getElementById("guestName");
+  if (guestEl) guestEl.textContent = decodeURIComponent(guestParam.replace(/\+/g, " "));
+}
+
+/* ── Scroll Lock Cover ────────────────────────────────────────── */
+/*
+ * Blokir SEMUA cara scroll saat cover masih tampil:
+ * - overflow hidden di html + body (desktop & beberapa mobile)
+ * - preventDefault pada touchmove (iOS/Android touch scroll)
+ * - preventDefault pada wheel (mouse scroll desktop)
+ * - preventDefault pada keydown arrow/space/pageup/pagedown
+ *
+ * Semua listener dipasang dengan passive:false agar preventDefault bisa jalan.
+ * Listener dihapus bersih saat unlockCoverScroll() dipanggil.
+ */
+function _blockScroll(e) { e.preventDefault(); }
+
+const _SCROLL_KEYS = {
+  ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1,
+  PageUp: 1, PageDown: 1, Home: 1, End: 1, " ": 1
+};
+function _blockKeys(e) {
+  if (_SCROLL_KEYS[e.key]) e.preventDefault();
+}
+
+function lockCoverScroll() {
+  document.documentElement.style.overflow = "hidden"; /* html */
+  document.body.style.overflow             = "hidden"; /* body */
+  document.addEventListener("touchmove",  _blockScroll, { passive: false });
+  document.addEventListener("wheel",      _blockScroll, { passive: false });
+  document.addEventListener("keydown",    _blockKeys,   { passive: false });
+}
+
+function unlockCoverScroll() {
+  document.documentElement.style.overflow = "";
+  document.body.style.overflow             = "";
+  document.removeEventListener("touchmove", _blockScroll);
+  document.removeEventListener("wheel",     _blockScroll);
+  document.removeEventListener("keydown",   _blockKeys);
+}
+
+lockCoverScroll(); /* Aktif langsung saat halaman dibuka */
+
+/* ── Countdown ────────────────────────────────────────────────── */
+/*
+ * Ganti tanggal sesuai hari H: new Date("YYYY-MM-DDTHH:MM:SS")
+ */
+const TARGET_DATE = new Date("2026-07-05T08:00:00").getTime();
+const cdEl = document.getElementById("countdown");
+const dEl  = document.getElementById("days");
+const hEl  = document.getElementById("hours");
+const mEl  = document.getElementById("minutes");
+const sEl  = document.getElementById("seconds");
+
+/* [P6] Track nilai terakhir — hanya tulis DOM kalau berubah */
+let _pd = -1, _ph = -1, _pm = -1, _ps = -1;
+
+const countdownTimer = setInterval(() => {
+  const diff = TARGET_DATE - Date.now();
+  if (diff <= 0) {
+    if (cdEl) cdEl.innerHTML = "<div>Acara telah selesai 🎊</div>";
+    clearInterval(countdownTimer); /* [B12] Bersihkan interval */
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000)  / 60000);
+  const s = Math.floor((diff % 60000)    / 1000);
+  if (d !== _pd && dEl) { dEl.textContent = d; _pd = d; }
+  if (h !== _ph && hEl) { hEl.textContent = h; _ph = h; }
+  if (m !== _pm && mEl) { mEl.textContent = m; _pm = m; }
+  if (s !== _ps && sEl) { sEl.textContent = s; _ps = s; }
+}, 1000);
+
+/* ── Musik ────────────────────────────────────────────────────── */
+const music        = document.getElementById("music");
+const musicControl = document.getElementById("musicControl");
+const musicIcon    = document.getElementById("musicIcon");
+
+const SVG_PLAY  = '<polygon points="16,12 56,32 16,52"/>';
+const SVG_PAUSE = '<rect x="16" y="12" width="10" height="40"/><rect x="38" y="12" width="10" height="40"/>';
+
+let _musicPlayed = false; /* Flag — musik sudah pernah diputar */
+
+function playMusic() {
+  if (!music || !music.paused) return;
+  music.play()
+    .then(() => {
+      musicControl.classList.add("playing");
+      musicIcon.innerHTML = SVG_PAUSE;
+      _musicPlayed = true;
+      _removeFirstPlayListeners();
+    })
+    .catch(() => {
+      /* Autoplay diblokir browser — akan coba lagi saat interaksi */
+    });
+}
+
+function pauseMusic() {
+  if (!music) return;
+  music.pause();
+  musicControl.classList.remove("playing");
+  musicIcon.innerHTML = SVG_PLAY;
+}
+
+musicControl.addEventListener("click", () => {
+  music.paused ? playMusic() : pauseMusic();
+});
+
+/* Trigger musik saat interaksi pertama user */
+function _onFirstInteraction() {
+  if (!_musicPlayed) playMusic();
+}
+
+const _FIRST_PLAY_EVENTS = ["scroll", "touchstart", "click", "keydown"];
+
+function _removeFirstPlayListeners() {
+  _FIRST_PLAY_EVENTS.forEach(evt =>
+    document.removeEventListener(evt, _onFirstInteraction)
+  );
+}
+
+_FIRST_PLAY_EVENTS.forEach(evt => {
+  document.addEventListener(evt, _onFirstInteraction, { passive: true, once: true });
+});
+
+/* ── Video Cover ──────────────────────────────────────────────── */
+/*
+ * [B3][B4] BEFORE: setInterval(forcePlayVideo, 2500) pada .bg-video
+ *          yang tidak ada di HTML → memory leak setiap 2.5 detik
+ * AFTER: event-driven — coba play sekali, fallback saat interaksi
+ */
+const coverVideo = document.getElementById("coverVideo");
+
+function tryPlayVideo() {
+  if (!coverVideo || !coverVideo.paused) return;
+  coverVideo.muted = true; /* Wajib muted untuk autoplay */
+  const p = coverVideo.play();
+  if (p) {
+    p.catch(() => {
+      /* Autoplay diblokir — coba lagi saat user tap/click */
+      document.addEventListener("touchstart", tryPlayVideo, { once: true, passive: true });
+      document.addEventListener("click",      tryPlayVideo, { once: true, passive: true });
+    });
+  }
+}
+
+/* [P9] Page Visibility API — hemat CPU/battery saat tab tidak aktif */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    /* Tab tidak aktif — pause video & musik */
+    if (coverVideo && !coverVideo.paused) coverVideo.pause();
+    /* Jangan pause musik — biar tetap jalan di tab lain */
+  } else {
+    /* Tab aktif lagi — resume video */
+    if (coverVideo && coverVideo.paused) coverVideo.play().catch(() => {});
+    if (_musicPlayed && music && music.paused) music.play().catch(() => {});
+  }
+});
+
+/* ── Scroll Ke Section ────────────────────────────────────────── */
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ── Buka Undangan ────────────────────────────────────────────── */
+/*
+ * [B1] BEFORE: document.getElementById("igFloating").style.display = "flex"
+ *      → igFloating tidak ada di HTML → TypeError crash
+ * AFTER: referensi dihapus
+ */
+function openInvitation() {
+  unlockCoverScroll();
+
+  /* Tampilkan semua section DULU sebelum cover dihapus */
+  const allSec = document.querySelectorAll("section");
+  allSec.forEach((sec, i) => {
+    if (sec.id !== "cover") {
+      sec.classList.remove("hidden");
+      sec.style.transitionDelay = `${i * 0.15}s`;
+    }
+  });
+
+  /* Tampilkan navbar */
+  const nav = document.getElementById("sideControls");
+  if (nav) nav.classList.add("active");
+
+  playMusic();
+
+  const coverSection = document.getElementById("cover");
+  if (coverSection) {
+    /* Fade out cover */
+    coverSection.style.opacity = "0";
+    setTimeout(() => {
+      if (coverSection.parentNode) coverSection.parentNode.removeChild(coverSection);
+      /*
+       * [FIX] Scroll ke top SETELAH cover dihapus dari DOM.
+       * Sebelumnya: scrollToSection("open") dipanggil di 300ms saat cover masih ada (100vh).
+       * Ketika cover dihapus di 500ms, semua section naik 100vh sehingga halaman
+       * otomatis loncat ke g1. Sekarang: langsung scroll ke 0 setelah cover hilang
+       * karena section "open" sudah menjadi elemen pertama di atas.
+       */
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }, 500);
+  }
+}
+
+/* ── IntersectionObserver ─────────────────────────────────────── */
+/*
+ * [P5] BEFORE: 2 observer terpisah (navbar active + fade-in)
+ * AFTER: 1 observer untuk keduanya — kurangi overhead
+ */
+const navBtns = document.querySelectorAll(".side-controls button");
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(({ target, isIntersecting }) => {
+    /* Fade-in */
+    if (isIntersecting) {
+      target.classList.add("visible");
+      target.classList.remove("hidden");
+    }
+
+    /* Highlight navbar */
+    navBtns.forEach(btn => {
+      const m = (btn.getAttribute("onclick") || "").match(/'([^']+)'/);
+      if (m && m[1] === target.id) {
+        btn.classList.toggle("active", isIntersecting);
+      }
+    });
+  });
+}, { root: null, rootMargin: "0px", threshold: 0.35 });
+
+document.querySelectorAll("section").forEach(sec => {
+  if (sec.id !== "cover") sectionObserver.observe(sec);
+});
+
+/* ── Copy Rekening ────────────────────────────────────────────── */
+/*
+ * [P11] Fallback execCommand untuk browser lama (Samsung Internet lama, WebView)
+ */
+function copyRek(id) {
+  const text = (document.getElementById(id)?.textContent || "").trim();
+  if (!text) return;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(showCopyNotif).catch(() => _copyFallback(text));
+  } else {
+    _copyFallback(text);
+  }
+}
+
+function _copyFallback(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showCopyNotif(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+let _notifTimer;
+function showCopyNotif() {
+  const notif = document.getElementById("notif");
+  if (!notif) return;
+  notif.classList.add("show");
+  clearTimeout(_notifTimer);
+  _notifTimer = setTimeout(() => notif.classList.remove("show"), 2000);
+}
+
+/* ── Gallery Modal ────────────────────────────────────────────── */
+/*
+ * [P7] Event delegation — 1 listener di parent, bukan N listener di tiap foto
+ * [P8] Toggle class .open bukan style.display langsung
+ */
+const photos    = Array.from(document.querySelectorAll(".gallery-item"));
+const modal     = document.getElementById("galleryModal");
+const modalImg  = document.getElementById("modalImage");
+let currentPhotoIndex = 0;
+
+/* 1 listener untuk semua foto via delegation */
+document.getElementById("gallery")?.addEventListener("click", (e) => {
+  const photo = e.target.closest(".gallery-item");
+  if (!photo) return;
+  currentPhotoIndex = photos.indexOf(photo);
+  _openModal();
+});
+
+function _openModal() {
+  if (!modal) return;
+  modal.classList.add("open");
+  if (modalImg) modalImg.src = photos[currentPhotoIndex]?.src || "";
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  if (!modal) return;
+  modal.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function changePhoto(n) {
+  currentPhotoIndex = (currentPhotoIndex + n + photos.length) % photos.length;
+  if (modalImg) modalImg.src = photos[currentPhotoIndex]?.src || "";
+}
+
+document.getElementById("modalClose")?.addEventListener("click", closeModal);
+document.getElementById("modalPrev")?.addEventListener("click", () => changePhoto(-1));
+document.getElementById("modalNext")?.addEventListener("click", () => changePhoto(1));
+
+/* Tutup modal klik di luar gambar */
+modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+/* [COMPAT] Tutup modal tekan Escape */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modal?.classList.contains("open")) closeModal();
+});
+
+/* [COMPAT] Swipe gesture mobile untuk ganti foto */
+let _swipeStartX = 0;
+modal?.addEventListener("touchstart", (e) => {
+  _swipeStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+modal?.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].screenX - _swipeStartX;
+  if (Math.abs(dx) > 50) changePhoto(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+/* ── RSVP Konfigurasi ─────────────────────────────────────────── */
+const DEFAULT_SHEET_ID   = "1jezHGckfC5SJOr4r8uPdT5Bs0bIdk9z8CIQ5_GEFDgk";
+const DEFAULT_SHEET_NAME = "";
+const SCRIPT_URL         = "https://script.google.com/macros/s/AKfycbx70Wh_wevg5uf5HcwKGGdM6TJaL1wMnorLycv04UJuT4LDaWyfQmaXBzoXXIOeXdu1/exec";
+
+const SHEET_ID   = urlParams.get("sheetId")   || DEFAULT_SHEET_ID;
+const SHEET_NAME = urlParams.get("sheetName") || DEFAULT_SHEET_NAME;
+
+/* ── RSVP Form Submit ─────────────────────────────────────────── */
+document.getElementById("rsvpForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const nama      = document.getElementById("nama").value.trim();
+  const kehadiran = document.getElementById("kehadiran").value;
+  const ucapan    = document.getElementById("ucapan").value.trim();
+  const msgEl     = document.getElementById("message");
+
+  if (!nama || !kehadiran) {
+    if (msgEl) { msgEl.textContent = "Nama & Kehadiran wajib diisi!"; msgEl.style.color = "#c00"; }
+    return;
+  }
+
+  if (msgEl) { msgEl.textContent = "Mengirim data…"; msgEl.style.color = "#000"; }
+
+  const formData = new FormData();
+  formData.append("sheetId", SHEET_ID);
+  if (SHEET_NAME) formData.append("sheetName", SHEET_NAME);
+  formData.append("nama", nama);
+  formData.append("kehadiran", kehadiran);
+  formData.append("ucapan", ucapan);
+
+  try {
+    const res  = await fetch(SCRIPT_URL, { method: "POST", body: formData });
+    const data = await res.json();
+    if (data.status === "success") {
+      if (msgEl) { msgEl.textContent = "✅ Data berhasil dikirim!"; msgEl.style.color = "#000"; }
+      e.target.reset();
+      loadRSVP();
+    } else {
+      throw new Error(data.message || "Gagal");
+    }
+  } catch {
+    if (msgEl) { msgEl.textContent = "⚠️ Gagal kirim. Coba lagi."; msgEl.style.color = "#c00"; }
+  }
+});
+
+/* ── Load RSVP ────────────────────────────────────────────────── */
+/*
+ * [B5] BEFORE: setInterval(loadRSVP, 5000) — setiap 5 detik non-stop
+ * AFTER: setiap 30 detik, pause saat tab hidden (visibilitychange)
+ */
+async function loadRSVP() {
+  try {
+    const params = new URLSearchParams({ sheetId: SHEET_ID });
+    if (SHEET_NAME) params.append("sheetName", SHEET_NAME);
+
+    const res     = await fetch(`${SCRIPT_URL}?${params}`);
+    const data    = await res.json();
+    const records = Array.isArray(data)
+      ? data.filter(r => r && r.nama && r.kehadiran)
+      : [];
+
+    const list       = document.getElementById("messagesList");
+    const hadirEl    = document.getElementById("hadirCount");
+    const tidakEl    = document.getElementById("tidakHadirCount");
+    if (!list) return;
+
+    /* Statistik */
+    if (hadirEl) hadirEl.textContent = records.filter(r => r.kehadiran === "Hadir").length;
+    if (tidakEl) tidakEl.textContent = records.filter(r => r.kehadiran === "Tidak Hadir").length;
+
+    /* Tampilkan 20 ucapan terakhir */
+    const latest = records.slice(-20).reverse();
+    list.innerHTML = "";
+
+    /* Info jumlah */
+    const info = document.createElement("p");
+    info.textContent = `Menampilkan ${latest.length} dari ${records.length} ucapan`;
+    Object.assign(info.style, {
+      textAlign: "center", fontSize: "0.9rem",
+      marginBottom: "10px", color: "#000"
+    });
+    list.appendChild(info);
+
+    /* [B13] Pakai CSS class .appear bukan JS setTimeout opacity */
+    const frag = document.createDocumentFragment();
+    latest.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "ucapan-item";
+      div.innerHTML =
+        `<p><strong>${escHtml(r.nama)}</strong> (${escHtml(r.kehadiran)})</p>` +
+        `<p>${escHtml(r.ucapan || "")}</p>`;
+      frag.appendChild(div);
+    });
+    list.appendChild(frag);
+
+    /* Trigger animasi staggered dengan requestAnimationFrame */
+    requestAnimationFrame(() => {
+      list.querySelectorAll(".ucapan-item").forEach((el, i) => {
+        setTimeout(() => el.classList.add("appear"), i * 40);
+      });
+    });
+  } catch {
+    /* Silent — RSVP non-critical, jangan tampilkan error ke user */
+  }
+}
+
+/* ── Polling RSVP ─────────────────────────────────────────────── */
+let _rsvpTimer;
+
+function _startRSVPPolling() {
+  clearInterval(_rsvpTimer);
+  _rsvpTimer = setInterval(() => {
+    if (!document.hidden) loadRSVP();
+  }, 30000); /* [FIX] 30 detik — bukan 5 detik */
+}
+
+/* Pause polling saat tab tidak aktif */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearInterval(_rsvpTimer);
+  } else {
+    loadRSVP();
+    _startRSVPPolling();
+  }
+});
+
+/* ── [B6] Satu DOMContentLoaded ──────────────────────────────── */
+/*
+ * BEFORE: 3x addEventListener("DOMContentLoaded") terpisah
+ * AFTER: satu listener yang mengelola semua inisialisasi
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  /* Tampilkan tombol musik */
+  if (musicControl) {
+    musicControl.style.display    = "flex";
+    musicControl.style.opacity    = "0";
+    musicControl.style.transition = "opacity 0.6s ease";
+    requestAnimationFrame(() => {
+      setTimeout(() => { musicControl.style.opacity = "1"; }, 200);
+    });
+  }
+
+  /* Mulai video cover */
+  tryPlayVideo();
+
+  /* Pre-fill nama di form RSVP dari URL parameter */
+  const guestForForm = urlParams.get("to") || urlParams.get("nama");
+  if (guestForForm) {
+    const inputNama = document.getElementById("nama");
+    if (inputNama) inputNama.value = decodeURIComponent(guestForForm.replace(/\+/g, " "));
+  }
+
+  /* Load RSVP pertama kali + mulai polling */
+  loadRSVP();
+  _startRSVPPolling();
+});
+</script>
+</body>
+</html>
